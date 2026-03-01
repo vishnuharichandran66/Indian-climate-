@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INDIA CLIMATE MONITOR — Live States & Districts</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=JetBrains+Mono:wght@300;400;700&family=Abril+Fatface&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4f8;
+  --bg2: #e2eaf2;
+  --card: #ffffff;
+  --border: #d0dce8;
+  --navy: #0a1628;
+  --blue: #1565c0;
+  --lblue: #42a5f5;
+  --accent: #ff6b35;
+  --green: #00897b;
+  --yellow: #f9a825;
+  --red: #c62828;
+  --orange: #e65100;
+  --purple: #6a1b9a;
+  --teal: #00695c;
+  --text: #1a2744;
+  --textmid: #4a5568;
+  --textdim: #8a9bb0;
+  --shadow: 0 4px 24px rgba(10,22,40,0.10);
+  --shadow2: 0 2px 8px rgba(10,22,40,0.07);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+header {
+  background: linear-gradient(135deg, #0a1628 0%, #1565c0 60%, #0a2040 100%);
+  color: white;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 32px rgba(10,22,40,0.35);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+.logo {
+  font-family: 'Abril Fatface', serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #ffffff, #90caf9, #ffcc02);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.logo-sub { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: rgba(255,255,255,0.5); letter-spacing: 3px; margin-top: -4px; }
+.header-center { display: flex; gap: 20px; }
+.hstat { text-align: center; border-right: 1px solid rgba(255,255,255,0.1); padding: 0 20px; }
+.hstat:last-child { border-right: none; }
+.hstat-val { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; }
+.hstat-lbl { font-size: 9px; color: rgba(255,255,255,0.5); letter-spacing: 2px; }
+.header-right { text-align: right; }
+#liveTime { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #90caf9; }
+.live-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: #69f0ae; letter-spacing: 2px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #69f0ae; animation: blink 1.1s infinite; }
+@keyframes blink { 0%,100%{opacity:1;box-shadow:0 0 6px #69f0ae} 50%{opacity:0.3;box-shadow:none} }
+
+/* FILTER BAR */
+.filterbar {
+  background: var(--navy);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.filterbar::-webkit-scrollbar { height: 3px; }
+.filterbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+.search-box {
+  flex-shrink: 0;
+  position: relative;
+}
+.search-box input {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  color: white;
+  padding: 6px 12px 6px 30px;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 13px;
+  width: 200px;
+  outline: none;
+  transition: all 0.2s;
+}
+.search-box input:focus { border-color: var(--lblue); background: rgba(255,255,255,0.12); }
+.search-box input::placeholder { color: rgba(255,255,255,0.35); }
+.search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 13px; color: rgba(255,255,255,0.4); }
+
+.filter-btn {
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  font-family: 'Exo 2', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.filter-btn:hover, .filter-btn.active { background: var(--lblue); color: white; border-color: var(--lblue); }
+
+.sort-label { color: rgba(255,255,255,0.35); font-size: 11px; white-space: nowrap; margin-left: 12px; }
+
+/* MAIN LAYOUT */
+.main { 
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  max-width: 1800px;
+  margin: 0 auto;
+  min-height: calc(100vh - 100px);
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  height: calc(100vh - 100px);
+  position: sticky;
+  top: 100px;
+}
+.sidebar::-webkit-scrollbar { width: 5px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.sidebar-header {
+  padding: 14px 16px;
+  background: linear-gradient(90deg, #f8fafc, #eef2f7);
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--textdim);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.sidebar-count { color: var(--blue); font-weight: 700; }
+
+.state-item {
+  padding: 11px 16px;
+  border-bottom: 1px solid #f0f4f8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.15s;
+  position: relative;
+}
+.state-item:hover { background: #f0f7ff; }
+.state-item.selected { background: #e3f2fd; border-left: 3px solid var(--blue); }
+.state-item.has-alert::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 6px var(--red);
+  animation: blink 1.5s infinite;
+}
+
+.state-emoji { font-size: 18px; flex-shrink: 0; }
+.state-info { flex: 1; min-width: 0; }
+.state-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.state-meta { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--textdim); }
+
+.state-temp {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* CONTENT */
+.content { padding: 20px; overflow-y: auto; }
+
+/* National Summary Cards */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.summary-card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: var(--shadow2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.sc-icon { font-size: 24px; margin-bottom: 4px; }
+.sc-val { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+.sc-lbl { font-size: 10px; color: var(--textdim); letter-spacing: 1px; margin-top: 2px; }
+
+/* STATE DETAIL PANEL */
+.state-detail {
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.sd-header {
+  padding: 20px 24px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.sd-title { font-size: 26px; font-weight: 900; }
+.sd-sub { font-size: 12px; opacity: 0.7; letter-spacing: 2px; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.sd-bigtemp { font-family: 'Abril Fatface', serif; font-size: 64px; line-height: 1; }
+.sd-condition { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+
+.sd-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+.sd-metric {
+  padding: 16px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.sd-metric:last-child { border-right: none; }
+.sdm-icon { font-size: 20px; margin-bottom: 4px; }
+.sdm-val { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; }
+.sdm-lbl { font-size: 10px; color: var(--textdim); letter-spacing: 1px; }
+
+/* ALERT BANNER */
+.alert-banner {
+  margin: 0 24px 16px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.alert-banner.critical { background: #ffebee; border: 1px solid #ef9a9a; color: var(--red); }
+.alert-banner.warning { background: #fff8e1; border: 1px solid #ffe082; color: var(--orange); }
+.alert-banner.none { background: #e8f5e9; border: 1px solid #a5d6a7; color: var(--green); }
+
+/* DISTRICTS */
+.districts-section { padding: 0 24px 24px; }
+.ds-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--textdim);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ds-title span { color: var(--blue); }
+
+.districts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.district-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.district-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.district-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.district-card.highlighted { background: #e3f2fd; border-color: var(--lblue); }
+.dc-name { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.dc-temp { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; line-height: 1; }
+.dc-condition { font-size: 11px; color: var(--textmid); margin-top: 2px; }
+.dc-row { display: flex; justify-content: space-between; margin-top: 6px; }
+.dc-metric { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--textdim); }
+.dc-metric strong { color: var(--text); }
+.dc-alert { display: inline-block; margin-top: 5px; padding: 1px 7px; border-radius: 10px; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+
+/* ALL STATES GRID */
+.states-overview {
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.so-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(90deg, #f8fafc, #f0f4f8);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.so-title { font-weight: 700; font-size: 15px; }
+.so-sub { font-size: 11px; color: var(--textdim); font-family: 'JetBrains Mono', monospace; }
+
+.states-table { width: 100%; border-collapse: collapse; }
+.states-table th {
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--textdim);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  background: #f8fafc;
+  position: sticky;
+  top: 0;
+}
+.states-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid #f5f7fa;
+  vertical-align: middle;
+  font-size: 13px;
+}
+.states-table tr:hover td { background: #f0f7ff; cursor: pointer; }
+.states-table tr.selected-row td { background: #e3f2fd; }
+
+.temp-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.temp-bar-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: #e8edf3;
+  overflow: hidden;
+}
+.temp-bar-fill { height: 100%; border-radius: 3px; }
+.condition-icon { font-size: 16px; }
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.badge.critical { background: #ffcdd2; color: var(--red); }
+.badge.warning { background: #fff3e0; color: var(--orange); }
+.badge.watch { background: #fff9c4; color: #827717; }
+.badge.normal { background: #e8f5e9; color: var(--green); }
+
+/* Sparklines */
+canvas.sparkline { vertical-align: middle; }
+
+/* Forecast row */
+.forecast-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin: 0 24px 20px;
+}
+.forecast-day {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.fc-day { font-size: 10px; color: var(--textdim); letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+.fc-icon { font-size: 22px; margin: 4px 0; }
+.fc-temp { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; }
+.fc-rain { font-size: 10px; color: var(--blue); }
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .main { grid-template-columns: 260px 1fr; }
+  .summary-grid { grid-template-columns: repeat(3, 1fr); }
+  .sd-metrics { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo">🇮🇳 INDIA CLIMATE MONITOR</div>
+      <div class="logo-sub">REAL-TIME STATES & DISTRICTS WEATHER INTELLIGENCE</div>
+    </div>
+    <div class="header-center" id="headerStats"></div>
+    <div class="header-right">
+      <div id="liveTime">--:--:--</div>
+      <div class="live-badge"><span class="live-dot"></span> LIVE · IST</div>
+    </div>
+  </div>
+</header>
+
+<div class="filterbar">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search state or district…">
+  </div>
+  <button class="filter-btn active" onclick="setFilter('all',this)">All States</button>
+  <button class="filter-btn" onclick="setFilter('alert',this)">⚠ Under Alert</button>
+  <button class="filter-btn" onclick="setFilter('hot',this)">🌡 Hot (>35°C)</button>
+  <button class="filter-btn" onclick="setFilter('rain',this)">🌧 Heavy Rain</button>
+  <button class="filter-btn" onclick="setFilter('cold',this)">❄ Cold (<15°C)</button>
+  <span class="sort-label">SORT BY:</span>
+  <button class="filter-btn" onclick="sortBy('temp',this)">Temperature</button>
+  <button class="filter-btn" onclick="sortBy('name',this)">Name</button>
+  <button class="filter-btn" onclick="sortBy('alert',this)">Alert Level</button>
+</div>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>STATES & UTs</span>
+      <span class="sidebar-count" id="sidebarCount">36</span>
+    </div>
+    <div id="stateList"></div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="mainContent">
+    <!-- Filled by JS -->
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const CONDITIONS = {
+  sunny: { label: 'Clear Sunny', icon: '☀️', color: '#ff8f00' },
+  partly: { label: 'Partly Cloudy', icon: '⛅', color: '#546e7a' },
+  cloudy: { label: 'Overcast', icon: '☁️', color: '#455a64' },
+  drizzle: { label: 'Light Drizzle', icon: '🌦', color: '#1976d2' },
+  rain: { label: 'Heavy Rain', icon: '🌧', color: '#0d47a1' },
+  storm: { label: 'Thunderstorm', icon: '⛈', color: '#4a148c' },
+  haze: { label: 'Hazy / Foggy', icon: '🌫', color: '#78909c' },
+  snow: { label: 'Snowfall', icon: '❄️', color: '#29b6f6' },
+  windy: { label: 'Strong Winds', icon: '💨', color: '#00695c' },
+  cyclone: { label: 'Cyclone Warning', icon: '🌀', color: '#c62828' },
+};
+
+const STATES = [
+  { id:'TN', name:'Tamil Nadu', capital:'Chennai', emoji:'🏛', region:'South',
+    temp:31, feelsLike:35, humidity:75, wind:22, rain:4, uv:9, aqi:82, visibility:8,
+    condition:'partly', alert:'warning', alertMsg:'Heat wave warning for interior districts. Heavy rain alert for coastal areas.',
+    gradient:'linear-gradient(135deg, #1565c0, #e65100)',
+    forecast:[{d:'Mon',i:'⛅',h:33,l:25,r:10},{d:'Tue',i:'🌧',h:30,l:24,r:70},{d:'Wed',i:'🌧',h:29,l:24,r:65},{d:'Thu',i:'⛅',h:32,l:25,r:20},{d:'Fri',i:'☀️',h:34,l:26,r:5},{d:'Sat',i:'☀️',h:35,l:27,r:0},{d:'Sun',i:'⛅',h:33,l:26,r:15}],
+    districts:[
+      {name:'Salem',temp:33,humidity:68,wind:18,rain:0,condition:'sunny',alert:'normal',highlight:true},
+      {name:'Chennai',temp:30,humidity:82,wind:28,rain:12,condition:'drizzle',alert:'warning'},
+      {name:'Coimbatore',temp:29,humidity:71,wind:20,rain:5,condition:'partly',alert:'normal'},
+      {name:'Madurai',temp:34,humidity:65,wind:15,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Tiruchirappalli',temp:35,humidity:62,wind:14,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Tirunelveli',temp:33,humidity:70,wind:18,rain:8,condition:'partly',alert:'normal'},
+      {name:'Vellore',temp:32,humidity:69,wind:16,rain:2,condition:'partly',alert:'normal'},
+      {name:'Erode',temp:34,humidity:64,wind:17,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Thanjavur',temp:31,humidity:80,wind:22,rain:15,condition:'rain',alert:'warning'},
+      {name:'Kanyakumari',temp:29,humidity:85,wind:30,rain:20,condition:'drizzle',alert:'normal'},
+      {name:'Nilgiris',temp:18,humidity:90,wind:25,rain:10,condition:'cloudy',alert:'normal'},
+      {name:'Dindigul',temp:32,humidity:67,wind:16,rain:3,condition:'partly',alert:'normal'},
+      {name:'Pudukkottai',temp:33,humidity:66,wind:15,rain:1,condition:'sunny',alert:'normal'},
+      {name:'Virudhunagar',temp:33,humidity:65,wind:16,rain:2,condition:'partly',alert:'normal'},
+      {name:'Thoothukudi',temp:32,humidity:78,wind:26,rain:10,condition:'drizzle',alert:'normal'},
+    ]
+  },
+  { id:'MH', name:'Maharashtra', capital:'Mumbai', emoji:'🌆', region:'West',
+    temp:32, feelsLike:37, humidity:66, wind:18, rain:2, uv:9, aqi:128, visibility:7,
+    condition:'sunny', alert:'warning', alertMsg:'Heatwave in Vidarbha region. Air quality poor in Mumbai metro.',
+    gradient:'linear-gradient(135deg, #880e4f, #ff6f00)',
+    forecast:[{d:'Mon',i:'☀️',h:34,l:23,r:5},{d:'Tue',i:'⛅',h:33,l:22,r:10},{d:'Wed',i:'⛅',h:31,l:21,r:20},{d:'Thu',i:'🌦',h:29,l:20,r:40},{d:'Fri',i:'🌧',h:28,l:20,r:60},{d:'Sat',i:'⛅',h:31,l:21,r:25},{d:'Sun',i:'☀️',h:33,l:22,r:5}],
+    districts:[
+      {name:'Mumbai',temp:30,humidity:80,wind:25,rain:5,condition:'drizzle',alert:'normal'},
+      {name:'Pune',temp:31,humidity:62,wind:15,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Nagpur',temp:38,humidity:45,wind:12,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Nashik',temp:29,humidity:58,wind:18,rain:0,condition:'partly',alert:'normal'},
+      {name:'Aurangabad',temp:35,humidity:48,wind:14,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Solapur',temp:36,humidity:44,wind:16,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Kolhapur',temp:29,humidity:70,wind:20,rain:8,condition:'partly',alert:'normal'},
+      {name:'Amravati',temp:37,humidity:42,wind:12,rain:0,condition:'sunny',alert:'critical'},
+      {name:'Thane',temp:31,humidity:78,wind:22,rain:3,condition:'partly',alert:'normal'},
+      {name:'Ratnagiri',temp:28,humidity:85,wind:30,rain:18,condition:'rain',alert:'warning'},
+    ]
+  },
+  { id:'KA', name:'Karnataka', capital:'Bengaluru', emoji:'🌿', region:'South',
+    temp:27, feelsLike:30, humidity:58, wind:16, rain:1, uv:8, aqi:95, visibility:9,
+    condition:'partly', alert:'watch', alertMsg:'Mild weather advisory. Some districts may see afternoon thundershowers.',
+    gradient:'linear-gradient(135deg, #1b5e20, #e65100)',
+    forecast:[{d:'Mon',i:'⛅',h:29,l:18,r:15},{d:'Tue',i:'⛅',h:28,l:17,r:20},{d:'Wed',i:'☀️',h:30,l:18,r:5},{d:'Thu',i:'☀️',h:31,l:19,r:0},{d:'Fri',i:'⛅',h:29,l:18,r:20},{d:'Sat',i:'🌦',h:27,l:17,r:45},{d:'Sun',i:'⛅',h:28,l:18,r:20}],
+    districts:[
+      {name:'Bengaluru',temp:26,humidity:55,wind:14,rain:0,condition:'partly',alert:'normal'},
+      {name:'Mysuru',temp:27,humidity:60,wind:15,rain:2,condition:'partly',alert:'normal'},
+      {name:'Mangaluru',temp:30,humidity:82,wind:24,rain:10,condition:'drizzle',alert:'normal'},
+      {name:'Hubballi',temp:32,humidity:50,wind:20,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Belagavi',temp:29,humidity:58,wind:18,rain:3,condition:'partly',alert:'normal'},
+      {name:'Kalaburagi',temp:33,humidity:44,wind:15,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Shivamogga',temp:25,humidity:72,wind:12,rain:5,condition:'cloudy',alert:'normal'},
+      {name:'Davanagere',temp:30,humidity:52,wind:16,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Udupi',temp:29,humidity:80,wind:22,rain:8,condition:'drizzle',alert:'normal'},
+      {name:'Vijayapura',temp:32,humidity:46,wind:18,rain:0,condition:'sunny',alert:'normal'},
+    ]
+  },
+  { id:'KL', name:'Kerala', capital:'Thiruvananthapuram', emoji:'🌴', region:'South',
+    temp:28, feelsLike:33, humidity:88, wind:24, rain:25, uv:7, aqi:48, visibility:6,
+    condition:'rain', alert:'critical', alertMsg:'ORANGE ALERT: Heavy rain & strong winds in Thrissur, Palakkad, Malappuram. Landslide risk.',
+    gradient:'linear-gradient(135deg, #004d40, #1565c0)',
+    forecast:[{d:'Mon',i:'🌧',h:28,l:22,r:85},{d:'Tue',i:'⛈',h:27,l:22,r:90},{d:'Wed',i:'🌧',h:28,l:22,r:75},{d:'Thu',i:'🌦',h:29,l:22,r:50},{d:'Fri',i:'⛅',h:30,l:22,r:25},{d:'Sat',i:'⛅',h:30,l:22,r:20},{d:'Sun',i:'🌦',h:29,l:22,r:40}],
+    districts:[
+      {name:'Thiruvananthapuram',temp:28,humidity:85,wind:22,rain:20,condition:'rain',alert:'warning'},
+      {name:'Kochi / Ernakulam',temp:29,humidity:88,wind:26,rain:30,condition:'rain',alert:'warning'},
+      {name:'Kozhikode',temp:28,humidity:90,wind:28,rain:35,condition:'storm',alert:'critical'},
+      {name:'Thrissur',temp:28,humidity:89,wind:30,rain:40,condition:'storm',alert:'critical'},
+      {name:'Palakkad',temp:30,humidity:80,wind:25,rain:28,condition:'rain',alert:'critical'},
+      {name:'Malappuram',temp:28,humidity:91,wind:28,rain:38,condition:'storm',alert:'critical'},
+      {name:'Kottayam',temp:27,humidity:92,wind:20,rain:25,condition:'rain',alert:'warning'},
+      {name:'Alappuzha',temp:28,humidity:90,wind:24,rain:22,condition:'rain',alert:'warning'},
+      {name:'Kannur',temp:27,humidity:89,wind:30,rain:32,condition:'storm',alert:'critical'},
+      {name:'Pathanamthitta',temp:26,humidity:91,wind:18,rain:28,condition:'rain',alert:'warning'},
+      {name:'Wayanad',temp:22,humidity:94,wind:20,rain:35,condition:'storm',alert:'critical'},
+      {name:'Kasargod',temp:27,humidity:88,wind:28,rain:30,condition:'rain',alert:'warning'},
+      {name:'Idukki',temp:20,humidity:92,wind:22,rain:30,condition:'rain',alert:'warning'},
+      {name:'Kollam',temp:29,humidity:86,wind:24,rain:18,condition:'drizzle',alert:'normal'},
+    ]
+  },
+  { id:'AP', name:'Andhra Pradesh', capital:'Amaravati', emoji:'🦚', region:'South',
+    temp:33, feelsLike:38, humidity:60, wind:20, rain:3, uv:10, aqi:75, visibility:8,
+    condition:'sunny', alert:'watch', alertMsg:'Heatwave conditions developing in Rayalaseema. Coastal areas: high tidal activity.',
+    gradient:'linear-gradient(135deg, #4a148c, #1565c0)',
+    forecast:[{d:'Mon',i:'☀️',h:35,l:24,r:0},{d:'Tue',i:'☀️',h:36,l:25,r:0},{d:'Wed',i:'⛅',h:34,l:24,r:10},{d:'Thu',i:'⛅',h:33,l:23,r:15},{d:'Fri',i:'🌦',h:31,l:22,r:35},{d:'Sat',i:'☀️',h:34,l:24,r:5},{d:'Sun',i:'☀️',h:35,l:25,r:0}],
+    districts:[
+      {name:'Visakhapatnam',temp:30,humidity:75,wind:28,rain:8,condition:'drizzle',alert:'normal'},
+      {name:'Vijayawada',temp:34,humidity:58,wind:18,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Guntur',temp:35,humidity:55,wind:16,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Tirupati',temp:31,humidity:62,wind:15,rain:2,condition:'partly',alert:'normal'},
+      {name:'Kurnool',temp:37,humidity:45,wind:15,rain:0,condition:'sunny',alert:'critical'},
+      {name:'Nellore',temp:32,humidity:68,wind:22,rain:5,condition:'partly',alert:'normal'},
+      {name:'Anantapur',temp:36,humidity:42,wind:18,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Chittoor',temp:30,humidity:65,wind:16,rain:3,condition:'partly',alert:'normal'},
+      {name:'Srikakulam',temp:29,humidity:78,wind:25,rain:10,condition:'drizzle',alert:'normal'},
+      {name:'West Godavari',temp:31,humidity:72,wind:20,rain:6,condition:'partly',alert:'normal'},
+    ]
+  },
+  { id:'TS', name:'Telangana', capital:'Hyderabad', emoji:'🏰', region:'South',
+    temp:35, feelsLike:40, humidity:48, wind:16, rain:0, uv:10, aqi:140, visibility:7,
+    condition:'sunny', alert:'warning', alertMsg:'Severe heatwave alert. Temperatures may reach 42°C. Avoid outdoor activity 12PM–4PM.',
+    gradient:'linear-gradient(135deg, #bf360c, #6a1b9a)',
+    forecast:[{d:'Mon',i:'☀️',h:37,l:24,r:0},{d:'Tue',i:'☀️',h:39,l:25,r:0},{d:'Wed',i:'☀️',h:40,l:26,r:0},{d:'Thu',i:'⛅',h:37,l:24,r:5},{d:'Fri',i:'⛅',h:35,l:23,r:10},{d:'Sat',i:'🌦',h:33,l:22,r:30},{d:'Sun',i:'☀️',h:36,l:24,r:5}],
+    districts:[
+      {name:'Hyderabad',temp:36,humidity:46,wind:15,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Rangareddy',temp:36,humidity:45,wind:14,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Warangal',temp:37,humidity:44,wind:14,rain:0,condition:'sunny',alert:'critical'},
+      {name:'Nizamabad',temp:36,humidity:47,wind:15,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Karimnagar',temp:37,humidity:43,wind:13,rain:0,condition:'sunny',alert:'critical'},
+      {name:'Khammam',temp:35,humidity:50,wind:16,rain:1,condition:'sunny',alert:'warning'},
+      {name:'Nalgonda',temp:37,humidity:42,wind:14,rain:0,condition:'sunny',alert:'critical'},
+      {name:'Mahbubnagar',temp:38,humidity:40,wind:16,rain:0,condition:'sunny',alert:'critical'},
+      {name:'Adilabad',temp:34,humidity:52,wind:17,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Siddipet',temp:37,humidity:44,wind:13,rain:0,condition:'sunny',alert:'warning'},
+    ]
+  },
+  { id:'GJ', name:'Gujarat', capital:'Gandhinagar', emoji:'🦁', region:'West',
+    temp:34, feelsLike:39, humidity:42, wind:22, rain:0, uv:10, aqi:110, visibility:8,
+    condition:'sunny', alert:'watch', alertMsg:'Hot and dry conditions. Coastal winds strong near Saurashtra.',
+    gradient:'linear-gradient(135deg, #e65100, #f9a825)',
+    forecast:[{d:'Mon',i:'☀️',h:35,l:21,r:0},{d:'Tue',i:'☀️',h:36,l:22,r:0},{d:'Wed',i:'☀️',h:37,l:23,r:0},{d:'Thu',i:'⛅',h:35,l:22,r:5},{d:'Fri',i:'⛅',h:34,l:21,r:5},{d:'Sat',i:'☀️',h:36,l:22,r:0},{d:'Sun',i:'☀️',h:37,l:23,r:0}],
+    districts:[
+      {name:'Ahmedabad',temp:35,humidity:38,wind:20,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Surat',temp:32,humidity:62,wind:26,rain:3,condition:'partly',alert:'normal'},
+      {name:'Vadodara',temp:34,humidity:42,wind:18,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Rajkot',temp:35,humidity:38,wind:24,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Bhavnagar',temp:33,humidity:55,wind:28,rain:2,condition:'partly',alert:'normal'},
+      {name:'Jamnagar',temp:32,humidity:58,wind:30,rain:5,condition:'partly',alert:'normal'},
+      {name:'Gandhinagar',temp:34,humidity:38,wind:18,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Kutch',temp:37,humidity:28,wind:35,rain:0,condition:'windy',alert:'watch'},
+      {name:'Junagadh',temp:33,humidity:52,wind:22,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Anand',temp:34,humidity:44,wind:17,rain:0,condition:'sunny',alert:'normal'},
+    ]
+  },
+  { id:'RJ', name:'Rajasthan', capital:'Jaipur', emoji:'🏜', region:'North',
+    temp:36, feelsLike:42, humidity:28, wind:28, rain:0, uv:11, aqi:180, visibility:5,
+    condition:'haze', alert:'warning', alertMsg:'Dust storm alert in western districts. Extreme heat in desert regions.',
+    gradient:'linear-gradient(135deg, #e65100, #f57f17)',
+    forecast:[{d:'Mon',i:'🌫',h:37,l:18,r:0},{d:'Tue',i:'☀️',h:39,l:20,r:0},{d:'Wed',i:'☀️',h:40,l:21,r:0},{d:'Thu',i:'💨',h:38,l:19,r:0},{d:'Fri',i:'⛅',h:36,l:18,r:0},{d:'Sat',i:'☀️',h:38,l:20,r:0},{d:'Sun',i:'☀️',h:39,l:21,r:0}],
+    districts:[
+      {name:'Jaipur',temp:35,humidity:28,wind:25,rain:0,condition:'haze',alert:'watch'},
+      {name:'Jodhpur',temp:38,humidity:22,wind:30,rain:0,condition:'windy',alert:'warning'},
+      {name:'Kota',temp:36,humidity:32,wind:20,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Udaipur',temp:32,humidity:38,wind:18,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Bikaner',temp:40,humidity:18,wind:35,rain:0,condition:'windy',alert:'critical'},
+      {name:'Jaisalmer',temp:41,humidity:15,wind:38,rain:0,condition:'windy',alert:'critical'},
+      {name:'Ajmer',temp:34,humidity:30,wind:22,rain:0,condition:'haze',alert:'watch'},
+      {name:'Barmer',temp:40,humidity:16,wind:36,rain:0,condition:'windy',alert:'critical'},
+      {name:'Alwar',temp:32,humidity:38,wind:18,rain:0,condition:'partly',alert:'normal'},
+      {name:'Sikar',temp:33,humidity:28,wind:24,rain:0,condition:'haze',alert:'watch'},
+    ]
+  },
+  { id:'MP', name:'Madhya Pradesh', capital:'Bhopal', emoji:'🐅', region:'Central',
+    temp:34, feelsLike:38, humidity:40, wind:15, rain:0, uv:9, aqi:95, visibility:8,
+    condition:'sunny', alert:'watch', alertMsg:'Heat wave warning issued for several central districts.',
+    gradient:'linear-gradient(135deg, #33691e, #f57f17)',
+    forecast:[{d:'Mon',i:'☀️',h:35,l:20,r:0},{d:'Tue',i:'☀️',h:36,l:21,r:0},{d:'Wed',i:'⛅',h:34,l:20,r:10},{d:'Thu',i:'⛅',h:33,l:19,r:15},{d:'Fri',i:'🌦',h:31,l:18,r:30},{d:'Sat',i:'☀️',h:34,l:20,r:5},{d:'Sun',i:'☀️',h:35,l:21,r:0}],
+    districts:[
+      {name:'Bhopal',temp:34,humidity:38,wind:14,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Indore',temp:33,humidity:40,wind:16,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Jabalpur',temp:35,humidity:42,wind:13,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Gwalior',temp:33,humidity:36,wind:18,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Ujjain',temp:34,humidity:38,wind:15,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Sagar',temp:35,humidity:40,wind:14,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Rewa',temp:36,humidity:38,wind:13,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Satna',temp:36,humidity:39,wind:13,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Dewas',temp:33,humidity:40,wind:15,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Chhindwara',temp:32,humidity:46,wind:14,rain:1,condition:'partly',alert:'normal'},
+    ]
+  },
+  { id:'UP', name:'Uttar Pradesh', capital:'Lucknow', emoji:'🕌', region:'North',
+    temp:30, feelsLike:34, humidity:52, wind:14, rain:0, uv:8, aqi:210, visibility:4,
+    condition:'haze', alert:'warning', alertMsg:'Severe air quality alert (AQI > 200) in major cities. Dense fog in eastern regions.',
+    gradient:'linear-gradient(135deg, #880e4f, #1a237e)',
+    forecast:[{d:'Mon',i:'🌫',h:31,l:16,r:0},{d:'Tue',i:'⛅',h:32,l:17,r:5},{d:'Wed',i:'☀️',h:33,l:18,r:0},{d:'Thu',i:'☀️',h:34,l:19,r:0},{d:'Fri',i:'⛅',h:32,l:17,r:10},{d:'Sat',i:'⛅',h:31,l:16,r:15},{d:'Sun',i:'🌦',h:30,l:16,r:25}],
+    districts:[
+      {name:'Lucknow',temp:29,humidity:55,wind:12,rain:0,condition:'haze',alert:'warning'},
+      {name:'Kanpur',temp:30,humidity:50,wind:14,rain:0,condition:'partly',alert:'watch'},
+      {name:'Agra',temp:31,humidity:48,wind:16,rain:0,condition:'haze',alert:'watch'},
+      {name:'Varanasi',temp:29,humidity:58,wind:10,rain:0,condition:'haze',alert:'warning'},
+      {name:'Allahabad',temp:30,humidity:52,wind:12,rain:0,condition:'partly',alert:'watch'},
+      {name:'Meerut',temp:27,humidity:62,wind:16,rain:2,condition:'partly',alert:'normal'},
+      {name:'Noida',temp:26,humidity:60,wind:14,rain:0,condition:'haze',alert:'warning'},
+      {name:'Mathura',temp:30,humidity:50,wind:15,rain:0,condition:'partly',alert:'normal'},
+      {name:'Gorakhpur',temp:28,humidity:65,wind:10,rain:3,condition:'cloudy',alert:'normal'},
+      {name:'Ghaziabad',temp:26,humidity:62,wind:14,rain:0,condition:'haze',alert:'warning'},
+    ]
+  },
+  { id:'WB', name:'West Bengal', capital:'Kolkata', emoji:'🐟', region:'East',
+    temp:31, feelsLike:36, humidity:72, wind:18, rain:8, uv:7, aqi:145, visibility:6,
+    condition:'partly', alert:'watch', alertMsg:'Pre-monsoon thundershower activity. High humidity and heat index.',
+    gradient:'linear-gradient(135deg, #1a237e, #00695c)',
+    forecast:[{d:'Mon',i:'⛅',h:32,l:22,r:20},{d:'Tue',i:'🌦',h:31,l:22,r:40},{d:'Wed',i:'⛈',h:30,l:22,r:60},{d:'Thu',i:'🌦',h:31,l:21,r:35},{d:'Fri',i:'⛅',h:32,l:22,r:20},{d:'Sat',i:'⛅',h:33,l:23,r:15},{d:'Sun',i:'☀️',h:34,l:23,r:5}],
+    districts:[
+      {name:'Kolkata',temp:31,humidity:75,wind:20,rain:8,condition:'partly',alert:'watch'},
+      {name:'Howrah',temp:31,humidity:74,wind:18,rain:6,condition:'partly',alert:'normal'},
+      {name:'North 24 Parganas',temp:30,humidity:78,wind:20,rain:12,condition:'drizzle',alert:'watch'},
+      {name:'South 24 Parganas',temp:30,humidity:80,wind:22,rain:15,condition:'drizzle',alert:'watch'},
+      {name:'Darjeeling',temp:12,humidity:82,wind:18,rain:5,condition:'cloudy',alert:'normal'},
+      {name:'Jalpaiguri',temp:27,humidity:80,wind:14,rain:10,condition:'drizzle',alert:'normal'},
+      {name:'Murshidabad',temp:32,humidity:70,wind:15,rain:3,condition:'partly',alert:'normal'},
+      {name:'Bardhaman',temp:32,humidity:68,wind:14,rain:2,condition:'partly',alert:'normal'},
+      {name:'Nadia',temp:30,humidity:76,wind:16,rain:8,condition:'partly',alert:'normal'},
+      {name:'Purulia',temp:33,humidity:55,wind:16,rain:0,condition:'sunny',alert:'watch'},
+    ]
+  },
+  { id:'OR', name:'Odisha', capital:'Bhubaneswar', emoji:'🦬', region:'East',
+    temp:32, feelsLike:38, humidity:68, wind:24, rain:10, uv:8, aqi:72, visibility:7,
+    condition:'drizzle', alert:'watch', alertMsg:'Cyclone watch: Deep depression in Bay of Bengal. Coastal alert active.',
+    gradient:'linear-gradient(135deg, #1b5e20, #e65100)',
+    forecast:[{d:'Mon',i:'🌦',h:32,l:22,r:35},{d:'Tue',i:'⛈',h:30,l:22,r:70},{d:'Wed',i:'🌧',h:29,l:21,r:75},{d:'Thu',i:'🌦',h:30,l:21,r:45},{d:'Fri',i:'⛅',h:31,l:21,r:25},{d:'Sat',i:'⛅',h:32,l:22,r:15},{d:'Sun',i:'☀️',h:33,l:22,r:5}],
+    districts:[
+      {name:'Bhubaneswar',temp:32,humidity:70,wind:24,rain:12,condition:'drizzle',alert:'watch'},
+      {name:'Cuttack',temp:32,humidity:72,wind:22,rain:10,condition:'drizzle',alert:'watch'},
+      {name:'Puri',temp:30,humidity:80,wind:30,rain:20,condition:'rain',alert:'warning'},
+      {name:'Rourkela',temp:30,humidity:60,wind:18,rain:5,condition:'partly',alert:'normal'},
+      {name:'Sambalpur',temp:34,humidity:50,wind:16,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Berhampur',temp:31,humidity:75,wind:28,rain:15,condition:'rain',alert:'warning'},
+      {name:'Balasore',temp:29,humidity:82,wind:32,rain:25,condition:'storm',alert:'critical'},
+      {name:'Koraput',temp:28,humidity:72,wind:18,rain:8,condition:'partly',alert:'normal'},
+      {name:'Paradip',temp:30,humidity:85,wind:35,rain:30,condition:'storm',alert:'critical'},
+      {name:'Kendrapara',temp:30,humidity:82,wind:30,rain:22,condition:'rain',alert:'critical'},
+    ]
+  },
+  { id:'PB', name:'Punjab', capital:'Chandigarh', emoji:'🌾', region:'North',
+    temp:26, feelsLike:28, humidity:52, wind:16, rain:5, uv:7, aqi:88, visibility:9,
+    condition:'partly', alert:'normal', alertMsg:'Pleasant conditions. Wheat harvest season. Light showers expected.',
+    gradient:'linear-gradient(135deg, #f57f17, #1565c0)',
+    forecast:[{d:'Mon',i:'⛅',h:27,l:14,r:10},{d:'Tue',i:'🌦',h:25,l:13,r:35},{d:'Wed',i:'🌦',h:24,l:12,r:40},{d:'Thu',i:'⛅',h:26,l:13,r:20},{d:'Fri',i:'☀️',h:28,l:14,r:5},{d:'Sat',i:'☀️',h:29,l:15,r:0},{d:'Sun',i:'⛅',h:27,l:14,r:10}],
+    districts:[
+      {name:'Amritsar',temp:26,humidity:55,wind:14,rain:5,condition:'partly',alert:'normal'},
+      {name:'Ludhiana',temp:27,humidity:50,wind:16,rain:3,condition:'partly',alert:'normal'},
+      {name:'Jalandhar',temp:26,humidity:52,wind:14,rain:4,condition:'partly',alert:'normal'},
+      {name:'Patiala',temp:25,humidity:56,wind:15,rain:6,condition:'partly',alert:'normal'},
+      {name:'Bathinda',temp:27,humidity:45,wind:20,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Pathankot',temp:24,humidity:62,wind:12,rain:8,condition:'cloudy',alert:'normal'},
+      {name:'Mohali',temp:26,humidity:54,wind:14,rain:4,condition:'partly',alert:'normal'},
+      {name:'Gurdaspur',temp:25,humidity:60,wind:12,rain:8,condition:'cloudy',alert:'normal'},
+      {name:'Firozpur',temp:27,humidity:48,wind:18,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Hoshiarpur',temp:24,humidity:64,wind:12,rain:10,condition:'drizzle',alert:'normal'},
+    ]
+  },
+  { id:'HR', name:'Haryana', capital:'Chandigarh', emoji:'🐄', region:'North',
+    temp:29, feelsLike:32, humidity:45, wind:18, rain:2, uv:8, aqi:130, visibility:7,
+    condition:'haze', alert:'watch', alertMsg:'Air quality deteriorating. Western winds bringing dust from Rajasthan.',
+    gradient:'linear-gradient(135deg, #f9a825, #1565c0)',
+    forecast:[{d:'Mon',i:'🌫',h:30,l:16,r:0},{d:'Tue',i:'⛅',h:31,l:17,r:5},{d:'Wed',i:'☀️',h:32,l:18,r:0},{d:'Thu',i:'☀️',h:33,l:19,r:0},{d:'Fri',i:'⛅',h:31,l:17,r:8},{d:'Sat',i:'🌦',h:29,l:15,r:20},{d:'Sun',i:'⛅',h:30,l:16,r:10}],
+    districts:[
+      {name:'Gurugram',temp:28,humidity:48,wind:18,rain:0,condition:'haze',alert:'watch'},
+      {name:'Faridabad',temp:29,humidity:46,wind:16,rain:0,condition:'haze',alert:'watch'},
+      {name:'Ambala',temp:26,humidity:55,wind:14,rain:4,condition:'partly',alert:'normal'},
+      {name:'Hisar',temp:31,humidity:38,wind:22,rain:0,condition:'windy',alert:'watch'},
+      {name:'Rohtak',temp:29,humidity:44,wind:18,rain:0,condition:'partly',alert:'normal'},
+      {name:'Panipat',temp:28,humidity:48,wind:16,rain:0,condition:'partly',alert:'normal'},
+      {name:'Karnal',temp:27,humidity:52,wind:15,rain:3,condition:'partly',alert:'normal'},
+      {name:'Sonipat',temp:28,humidity:50,wind:16,rain:0,condition:'haze',alert:'watch'},
+      {name:'Sirsa',temp:31,humidity:35,wind:24,rain:0,condition:'windy',alert:'watch'},
+      {name:'Bhiwani',temp:30,humidity:38,wind:20,rain:0,condition:'sunny',alert:'normal'},
+    ]
+  },
+  { id:'DL', name:'Delhi (NCT)', capital:'New Delhi', emoji:'🏛', region:'North',
+    temp:28, feelsLike:31, humidity:48, wind:15, rain:1, uv:8, aqi:195, visibility:4,
+    condition:'haze', alert:'warning', alertMsg:'Air Quality: POOR (AQI 195). No outdoor exercise. Schools advised caution.',
+    gradient:'linear-gradient(135deg, #880e4f, #1a237e)',
+    forecast:[{d:'Mon',i:'🌫',h:29,l:16,r:0},{d:'Tue',i:'⛅',h:30,l:17,r:5},{d:'Wed',i:'☀️',h:32,l:18,r:0},{d:'Thu',i:'☀️',h:33,l:19,r:0},{d:'Fri',i:'⛅',h:31,l:17,r:8},{d:'Sat',i:'🌦',h:28,l:15,r:20},{d:'Sun',i:'⛅',h:29,l:16,r:12}],
+    districts:[
+      {name:'New Delhi',temp:28,humidity:45,wind:14,rain:0,condition:'haze',alert:'warning'},
+      {name:'North Delhi',temp:27,humidity:50,wind:14,rain:0,condition:'haze',alert:'warning'},
+      {name:'South Delhi',temp:28,humidity:46,wind:15,rain:0,condition:'haze',alert:'warning'},
+      {name:'East Delhi',temp:28,humidity:52,wind:13,rain:0,condition:'haze',alert:'warning'},
+      {name:'West Delhi',temp:28,humidity:48,wind:15,rain:0,condition:'haze',alert:'warning'},
+      {name:'Dwarka',temp:28,humidity:46,wind:15,rain:0,condition:'haze',alert:'warning'},
+      {name:'Rohini',temp:27,humidity:50,wind:14,rain:0,condition:'haze',alert:'warning'},
+      {name:'Shahdara',temp:29,humidity:50,wind:13,rain:0,condition:'partly',alert:'watch'},
+      {name:'Noida (border)',temp:27,humidity:52,wind:13,rain:0,condition:'haze',alert:'warning'},
+      {name:'Gurugram (border)',temp:28,humidity:48,wind:16,rain:0,condition:'haze',alert:'warning'},
+    ]
+  },
+  { id:'HP', name:'Himachal Pradesh', capital:'Shimla', emoji:'🏔', region:'North',
+    temp:12, feelsLike:8, humidity:72, wind:30, rain:15, uv:5, aqi:35, visibility:5,
+    condition:'snow', alert:'warning', alertMsg:'Snowfall alert for higher elevations. Black ice on mountain roads.',
+    gradient:'linear-gradient(135deg, #1565c0, #4fc3f7)',
+    forecast:[{d:'Mon',i:'❄️',h:10,l:2,r:0},{d:'Tue',i:'❄️',h:8,l:0,r:0},{d:'Wed',i:'⛅',h:12,l:3,r:5},{d:'Thu',i:'☀️',h:14,l:4,r:0},{d:'Fri',i:'⛅',h:13,l:3,r:10},{d:'Sat',i:'🌦',h:11,l:2,r:25},{d:'Sun',i:'❄️',h:9,l:1,r:0}],
+    districts:[
+      {name:'Shimla',temp:10,humidity:75,wind:28,rain:8,condition:'cloudy',alert:'watch'},
+      {name:'Manali',temp:2,humidity:80,wind:35,rain:0,condition:'snow',alert:'warning'},
+      {name:'Dharamshala',temp:15,humidity:68,wind:22,rain:10,condition:'drizzle',alert:'normal'},
+      {name:'Kullu',temp:12,humidity:72,wind:25,rain:5,condition:'cloudy',alert:'normal'},
+      {name:'Mandi',temp:18,humidity:62,wind:18,rain:3,condition:'partly',alert:'normal'},
+      {name:'Solan',temp:16,humidity:65,wind:20,rain:5,condition:'partly',alert:'normal'},
+      {name:'Una',temp:22,humidity:58,wind:16,rain:2,condition:'sunny',alert:'normal'},
+      {name:'Bilaspur',temp:20,humidity:60,wind:17,rain:3,condition:'partly',alert:'normal'},
+      {name:'Lahaul-Spiti',temp:-5,humidity:55,wind:40,rain:0,condition:'snow',alert:'critical'},
+      {name:'Kinnaur',temp:4,humidity:68,wind:30,rain:0,condition:'snow',alert:'warning'},
+    ]
+  },
+  { id:'JK', name:'Jammu & Kashmir', capital:'Srinagar', emoji:'🏔', region:'North',
+    temp:8, feelsLike:3, humidity:65, wind:25, rain:12, uv:4, aqi:42, visibility:5,
+    condition:'snow', alert:'critical', alertMsg:'Heavy snowfall warning. Avalanche alert in Gurez, Kupwara. Highway closures.',
+    gradient:'linear-gradient(135deg, #1a237e, #4fc3f7)',
+    forecast:[{d:'Mon',i:'❄️',h:8,l:-2,r:0},{d:'Tue',i:'❄️',h:6,l:-4,r:0},{d:'Wed',i:'⛅',h:10,l:0,r:5},{d:'Thu',i:'☀️',h:12,l:1,r:0},{d:'Fri',i:'⛅',h:11,l:0,r:8},{d:'Sat',i:'❄️',h:8,l:-2,r:0},{d:'Sun',i:'❄️',h:7,l:-3,r:0}],
+    districts:[
+      {name:'Srinagar',temp:8,humidity:68,wind:22,rain:10,condition:'cloudy',alert:'warning'},
+      {name:'Jammu',temp:22,humidity:55,wind:18,rain:5,condition:'partly',alert:'normal'},
+      {name:'Gulmarg',temp:-2,humidity:80,wind:35,rain:0,condition:'snow',alert:'critical'},
+      {name:'Pahalgam',temp:4,humidity:75,wind:28,rain:8,condition:'snow',alert:'warning'},
+      {name:'Kupwara',temp:5,humidity:72,wind:30,rain:5,condition:'snow',alert:'critical'},
+      {name:'Baramulla',temp:7,humidity:70,wind:25,rain:8,condition:'cloudy',alert:'warning'},
+      {name:'Anantnag',temp:9,humidity:65,wind:20,rain:6,condition:'cloudy',alert:'watch'},
+      {name:'Pulwama',temp:8,humidity:68,wind:22,rain:8,condition:'cloudy',alert:'watch'},
+      {name:'Udhampur',temp:18,humidity:58,wind:16,rain:4,condition:'partly',alert:'normal'},
+      {name:'Gurez',temp:-5,humidity:75,wind:40,rain:0,condition:'snow',alert:'critical'},
+    ]
+  },
+  { id:'UK', name:'Uttarakhand', capital:'Dehradun', emoji:'🏔', region:'North',
+    temp:15, feelsLike:11, humidity:70, wind:22, rain:8, uv:6, aqi:55, visibility:7,
+    condition:'cloudy', alert:'warning', alertMsg:'Landslide risk in hilly areas. Fresh snowfall above 3000m.',
+    gradient:'linear-gradient(135deg, #004d40, #1565c0)',
+    forecast:[{d:'Mon',i:'⛅',h:16,l:8,r:10},{d:'Tue',i:'🌦',h:14,l:7,r:30},{d:'Wed',i:'❄️',h:11,l:4,r:0},{d:'Thu',i:'⛅',h:14,l:6,r:15},{d:'Fri',i:'☀️',h:17,l:8,r:0},{d:'Sat',i:'⛅',h:16,l:7,r:10},{d:'Sun',i:'🌦',h:14,l:6,r:25}],
+    districts:[
+      {name:'Dehradun',temp:18,humidity:65,wind:18,rain:6,condition:'partly',alert:'normal'},
+      {name:'Haridwar',temp:22,humidity:62,wind:15,rain:4,condition:'partly',alert:'normal'},
+      {name:'Nainital',temp:12,humidity:78,wind:20,rain:10,condition:'cloudy',alert:'watch'},
+      {name:'Mussoorie',temp:10,humidity:80,wind:25,rain:12,condition:'cloudy',alert:'watch'},
+      {name:'Chamoli',temp:5,humidity:75,wind:28,rain:0,condition:'snow',alert:'warning'},
+      {name:'Uttarkashi',temp:8,humidity:72,wind:25,rain:5,condition:'cloudy',alert:'warning'},
+      {name:'Rishikesh',temp:20,humidity:62,wind:16,rain:5,condition:'partly',alert:'normal'},
+      {name:'Pithoragarh',temp:10,humidity:70,wind:22,rain:8,condition:'cloudy',alert:'watch'},
+      {name:'Roorkee',temp:24,humidity:58,wind:14,rain:2,condition:'partly',alert:'normal'},
+      {name:'Almora',temp:14,humidity:72,wind:18,rain:8,condition:'cloudy',alert:'normal'},
+    ]
+  },
+  { id:'AS', name:'Assam', capital:'Dispur', emoji:'🦏', region:'Northeast',
+    temp:24, feelsLike:27, humidity:80, wind:16, rain:18, uv:6, aqi:52, visibility:7,
+    condition:'rain', alert:'warning', alertMsg:'Flood alert: Brahmaputra river level rising. Districts on high alert.',
+    gradient:'linear-gradient(135deg, #1b5e20, #f57f17)',
+    forecast:[{d:'Mon',i:'🌧',h:24,l:16,r:65},{d:'Tue',i:'🌧',h:23,l:16,r:70},{d:'Wed',i:'⛈',h:22,l:15,r:80},{d:'Thu',i:'🌦',h:24,l:16,r:50},{d:'Fri',i:'⛅',h:25,l:17,r:30},{d:'Sat',i:'🌦',h:24,l:16,r:40},{d:'Sun',i:'🌦',h:24,l:16,r:45}],
+    districts:[
+      {name:'Guwahati',temp:24,humidity:80,wind:16,rain:18,condition:'rain',alert:'warning'},
+      {name:'Dibrugarh',temp:23,humidity:82,wind:14,rain:22,condition:'rain',alert:'warning'},
+      {name:'Jorhat',temp:24,humidity:80,wind:15,rain:20,condition:'rain',alert:'warning'},
+      {name:'Silchar',temp:24,humidity:84,wind:14,rain:25,condition:'rain',alert:'warning'},
+      {name:'Tezpur',temp:24,humidity:78,wind:16,rain:18,condition:'drizzle',alert:'watch'},
+      {name:'Bongaigaon',temp:25,humidity:76,wind:15,rain:15,condition:'drizzle',alert:'watch'},
+      {name:'Dhubri',temp:25,humidity:78,wind:14,rain:20,condition:'rain',alert:'critical'},
+      {name:'Lakhimpur',temp:23,humidity:84,wind:12,rain:28,condition:'rain',alert:'critical'},
+      {name:'Cachar',temp:24,humidity:84,wind:14,rain:22,condition:'rain',alert:'warning'},
+      {name:'Nagaon',temp:24,humidity:80,wind:15,rain:20,condition:'rain',alert:'warning'},
+    ]
+  },
+  { id:'BR', name:'Bihar', capital:'Patna', emoji:'🏺', region:'East',
+    temp:30, feelsLike:34, humidity:58, wind:12, rain:3, uv:8, aqi:160, visibility:6,
+    condition:'partly', alert:'watch', alertMsg:'Air quality declining. Pre-summer heat building up.',
+    gradient:'linear-gradient(135deg, #bf360c, #1a237e)',
+    forecast:[{d:'Mon',i:'⛅',h:31,l:18,r:5},{d:'Tue',i:'☀️',h:32,l:19,r:0},{d:'Wed',i:'☀️',h:33,l:20,r:0},{d:'Thu',i:'☀️',h:34,l:21,r:0},{d:'Fri',i:'⛅',h:32,l:19,r:8},{d:'Sat',i:'🌦',h:30,l:18,r:20},{d:'Sun',i:'⛅',h:31,l:18,r:10}],
+    districts:[
+      {name:'Patna',temp:30,humidity:58,wind:12,rain:3,condition:'partly',alert:'watch'},
+      {name:'Gaya',temp:31,humidity:52,wind:14,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Muzaffarpur',temp:29,humidity:64,wind:10,rain:5,condition:'partly',alert:'normal'},
+      {name:'Bhagalpur',temp:30,humidity:60,wind:12,rain:4,condition:'partly',alert:'normal'},
+      {name:'Darbhanga',temp:28,humidity:68,wind:10,rain:6,condition:'partly',alert:'normal'},
+      {name:'Purnia',temp:28,humidity:70,wind:10,rain:8,condition:'cloudy',alert:'normal'},
+      {name:'Ara',temp:31,humidity:54,wind:13,rain:0,condition:'sunny',alert:'normal'},
+      {name:'Begusarai',temp:29,humidity:62,wind:11,rain:4,condition:'partly',alert:'normal'},
+      {name:'Nalanda',temp:30,humidity:56,wind:12,rain:2,condition:'partly',alert:'normal'},
+      {name:'Sitamarhi',temp:28,humidity:70,wind:10,rain:7,condition:'partly',alert:'normal'},
+    ]
+  },
+  { id:'JH', name:'Jharkhand', capital:'Ranchi', emoji:'⛏', region:'East',
+    temp:32, feelsLike:36, humidity:52, wind:15, rain:2, uv:9, aqi:88, visibility:8,
+    condition:'sunny', alert:'watch', alertMsg:'Heat wave developing. Dry weather expected for next week.',
+    gradient:'linear-gradient(135deg, #33691e, #bf360c)',
+    forecast:[{d:'Mon',i:'☀️',h:33,l:20,r:0},{d:'Tue',i:'☀️',h:34,l:21,r:0},{d:'Wed',i:'⛅',h:33,l:20,r:5},{d:'Thu',i:'⛅',h:32,l:19,r:10},{d:'Fri',i:'🌦',h:30,l:18,r:25},{d:'Sat',i:'⛅',h:32,l:19,r:10},{d:'Sun',i:'☀️',h:33,l:20,r:0}],
+    districts:[
+      {name:'Ranchi',temp:30,humidity:55,wind:14,rain:2,condition:'partly',alert:'normal'},
+      {name:'Jamshedpur',temp:33,humidity:50,wind:16,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Dhanbad',temp:32,humidity:52,wind:14,rain:1,condition:'sunny',alert:'watch'},
+      {name:'Bokaro',temp:31,humidity:54,wind:14,rain:1,condition:'partly',alert:'normal'},
+      {name:'Deoghar',temp:30,humidity:58,wind:13,rain:3,condition:'partly',alert:'normal'},
+      {name:'Hazaribagh',temp:29,humidity:60,wind:14,rain:4,condition:'partly',alert:'normal'},
+      {name:'Dumka',temp:30,humidity:58,wind:12,rain:3,condition:'partly',alert:'normal'},
+      {name:'Giridih',temp:30,humidity:56,wind:13,rain:2,condition:'partly',alert:'normal'},
+      {name:'Palamu',temp:34,humidity:46,wind:16,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Gumla',temp:28,humidity:62,wind:12,rain:5,condition:'partly',alert:'normal'},
+    ]
+  },
+  { id:'CH', name:'Chhattisgarh', capital:'Raipur', emoji:'🌳', region:'Central',
+    temp:35, feelsLike:40, humidity:44, wind:14, rain:0, uv:10, aqi:78, visibility:9,
+    condition:'sunny', alert:'watch', alertMsg:'Heatwave conditions across the state. Stay hydrated.',
+    gradient:'linear-gradient(135deg, #1b5e20, #f57f17)',
+    forecast:[{d:'Mon',i:'☀️',h:36,l:22,r:0},{d:'Tue',i:'☀️',h:37,l:23,r:0},{d:'Wed',i:'⛅',h:35,l:22,r:5},{d:'Thu',i:'⛅',h:34,l:21,r:10},{d:'Fri',i:'🌦',h:32,l:20,r:25},{d:'Sat',i:'☀️',h:35,l:22,r:0},{d:'Sun',i:'☀️',h:36,l:22,r:0}],
+    districts:[
+      {name:'Raipur',temp:35,humidity:44,wind:14,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Bhilai',temp:35,humidity:45,wind:14,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Durg',temp:35,humidity:43,wind:13,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Bilaspur',temp:36,humidity:42,wind:14,rain:0,condition:'sunny',alert:'warning'},
+      {name:'Korba',temp:35,humidity:46,wind:13,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Raigarh',temp:34,humidity:48,wind:14,rain:1,condition:'partly',alert:'normal'},
+      {name:'Jagdalpur',temp:32,humidity:52,wind:14,rain:3,condition:'partly',alert:'normal'},
+      {name:'Rajnandgaon',temp:35,humidity:44,wind:13,rain:0,condition:'sunny',alert:'watch'},
+      {name:'Ambikapur',temp:30,humidity:55,wind:14,rain:4,condition:'partly',alert:'normal'},
+      {name:'Dantewada',temp:33,humidity:50,wind:14,rain:2,condition:'partly',alert:'normal'},
+    ]
+  },
+  { id:'GA', name:'Goa', capital:'Panaji', emoji:'🏖', region:'West',
+    temp:30, feelsLike:35, humidity:78, wind:22, rain:8, uv:8, aqi:45, visibility:9,
+    condition:'partly', alert:'normal', alertMsg:'Good air quality. Sea state moderate. Safe for beach activities.',
+    gradient:'linear-gradient(135deg, #00695c, #1565c0)',
+    forecast:[{d:'Mon',i:'⛅',h:31,l:24,r:15},{d:'Tue',i:'⛅',h:31,l:23,r:20},{d:'Wed',i:'☀️',h:32,l:24,r:5},{d:'Thu',i:'☀️',h:32,l:24,r:5},{d:'Fri',i:'⛅',h:31,l:24,r:15},{d:'Sat',i:'🌦',h:30,l:23,r:30},{d:'Sun',i:'⛅',h:31,l:24,r:20}],
+    districts:[
+      {name:'North Goa',temp:30,humidity:78,wind:24,rain:8,condition:'partly',alert:'normal'},
+      {name:'South Goa',temp:30,humidity:76,wind:20,rain:6,condition:'partly',alert:'normal'},
+    ]
+  },
+  { id:'MN', name:'Manipur', capital:'Imphal', emoji:'🌄', region:'Northeast',
+    temp:18, feelsLike:15, humidity:78, wind:14, rain:10, uv:5, aqi:38, visibility:6,
+    condition:'cloudy', alert:'normal', alertMsg:'Cool and cloudy. Light rain expected over next 48 hours.',
+    gradient:'linear-gradient(135deg, #4a148c, #1b5e20)',
+    forecast:[{d:'Mon',i:'⛅',h:19,l:11,r:20},{d:'Tue',i:'🌦',h:18,l:10,r:35},{d:'Wed',i:'🌦',h:17,l:10,r:40},{d:'Thu',i:'⛅',h:19,l:11,r:20},{d:'Fri',i:'☀️',h:21,l:12,r:5},{d:'Sat',i:'⛅',h:20,l:11,r:15},{d:'Sun',i:'🌦',h:18,l:10,r:30}],
+    districts:[
+      {name:'Imphal West',temp:18,humidity:76,wind:14,rain:10,condition:'cloudy',alert:'normal'},
+      {name:'Imphal East',temp:18,humidity:78,wind:13,rain:12,condition:'cloudy',alert:'normal'},
+      {name:'Bishnupur',temp:19,humidity:74,wind:14,rain:8,condition:'partly',alert:'normal'},
+      {name:'Thoubal',temp:19,humidity:75,wind:13,rain:9,condition:'partly',alert:'normal'},
+      {name:'Senapati',temp:15,humidity:82,wind:15,rain:15,condition:'cloudy',alert:'watch'},
+      {name:'Churachandpur',temp:17,humidity:80,wind:14,rain:12,condition:'cloudy',alert:'normal'},
+      {name:'Ukhrul',temp:14,humidity:84,wind:16,rain:18,condition:'drizzle',alert:'normal'},
+      {name:'Chandel',temp:18,humidity:78,wind:13,rain:10,condition:'cloudy',alert:'normal'},
+      {name:'Tamenglong',temp:16,humidity:85,wind:14,rain:20,condition:'rain',alert:'watch'},
+      {name:'Jiribam',temp:22,humidity:80,wind:14,rain:15,condition:'drizzle',alert:'normal'},
+    ]
+  },
+  { id:'MG', name:'Meghalaya', capital:'Shillong', emoji:'☁️', region:'Northeast',
+    temp:14, feelsLike:10, humidity:88, wind:18, rain:30, uv:4, aqi:30, visibility:3,
+    condition:'storm', alert:'warning', alertMsg:'HEAVY RAIN: Cherrapunji region. Extremely high rainfall. Landslide risk.',
+    gradient:'linear-gradient(135deg, #006064, #1a237e)',
+    forecast:[{d:'Mon',i:'⛈',h:14,l:8,r:90},{d:'Tue',i:'⛈',h:13,l:7,r:95},{d:'Wed',i:'🌧',h:14,l:8,r:80},{d:'Thu',i:'🌦',h:15,l:9,r:55},{d:'Fri',i:'⛅',h:16,l:10,r:30},{d:'Sat',i:'🌦',h:15,l:9,r:45},{d:'Sun',i:'⛈',h:14,l:8,r:75}],
+    districts:[
+      {name:'Shillong',temp:14,humidity:88,wind:18,rain:25,condition:'rain',alert:'warning'},
+      {name:'Cherrapunji',temp:12,humidity:95,wind:15,rain:60,condition:'storm',alert:'critical'},
+      {name:'Tura',temp:18,humidity:85,wind:14,rain:20,condition:'rain',alert:'warning'},
+      {name:'Jowai',temp:13,humidity:90,wind:16,rain:30,condition:'rain',alert:'warning'},
+      {name:'Baghmara',temp:16,humidity:88,wind:13,rain:25,condition:'rain',alert:'warning'},
+      {name:'Nongpoh',temp:15,humidity:86,wind:15,rain:22,condition:'rain',alert:'watch'},
+      {name:'Williamnagar',temp:17,humidity:84,wind:13,rain:18,condition:'drizzle',alert:'normal'},
+    ]
+  },
+  { id:'NL', name:'Nagaland', capital:'Kohima', emoji:'🦅', region:'Northeast',
+    temp:16, feelsLike:13, humidity:80, wind:16, rain:12, uv:5, aqi:35, visibility:6,
+    condition:'cloudy', alert:'normal', alertMsg:'Cool temperatures persist. Light to moderate rainfall.',
+    gradient:'linear-gradient(135deg, #1a237e, #4a148c)',
+    forecast:[{d:'Mon',i:'⛅',h:17,l:9,r:20},{d:'Tue',i:'🌦',h:15,l:8,r:35},{d:'Wed',i:'🌦',h:15,l:8,r:40},{d:'Thu',i:'⛅',h:17,l:9,r:20},{d:'Fri',i:'☀️',h:19,l:10,r:5},{d:'Sat',i:'⛅',h:18,l:10,r:15},{d:'Sun',i:'🌦',h:16,l:9,r:28}],
+    districts:[
+      {name:'Kohima',temp:15,humidity:82,wind:15,rain:12,condition:'cloudy',alert:'normal'},
+      {name:'Dimapur',temp:22,humidity:75,wind:16,rain:8,condition:'partly',alert:'normal'},
+      {name:'Mokokchung',temp:15,humidity:82,wind:14,rain:12,condition:'cloudy',alert:'normal'},
+      {name:'Tuensang',temp:13,humidity:85,wind:16,rain:18,condition:'rain',alert:'watch'},
+      {name:'Wokha',temp:16,humidity:80,wind:14,rain:10,condition:'cloudy',alert:'normal'},
+      {name:'Phek',temp:12,humidity:86,wind:16,rain:20,condition:'rain',alert:'watch'},
+    ]
+  },
+  { id:'TR', name:'Tripura', capital:'Agartala', emoji:'🌿', region:'Northeast',
+    temp:25, feelsLike:28, humidity:80, wind:14, rain:12, uv:6, aqi:48, visibility:7,
+    condition:'drizzle', alert:'watch', alertMsg:'Moderate rainfall. Flooding risk in low-lying areas.',
+    gradient:'linear-gradient(135deg, #004d40, #880e4f)',
+    forecast:[{d:'Mon',i:'🌦',h:26,l:17,r:40},{d:'Tue',i:'🌧',h:25,l:17,r:55},{d:'Wed',i:'🌦',h:25,l:16,r:45},{d:'Thu',i:'⛅',h:27,l:17,r:25},{d:'Fri',i:'⛅',h:27,l:18,r:20},{d:'Sat',i:'🌦',h:26,l:17,r:30},{d:'Sun',i:'🌦',h:25,l:17,r:35}],
+    districts:[
+      {name:'Agartala',temp:25,humidity:80,wind:14,rain:12,condition:'drizzle',alert:'watch'},
+      {name:'Udaipur',temp:25,humidity:78,wind:13,rain:10,condition:'partly',alert:'normal'},
+      {name:'Dharmanagar',temp:24,humidity:82,wind:14,rain:15,condition:'drizzle',alert:'watch'},
+      {name:'Ambassa',temp:25,humidity:80,wind:13,rain:12,condition:'partly',alert:'normal'},
+      {name:'Belonia',temp:26,humidity:78,wind:14,rain:10,condition:'partly',alert:'normal'},
+      {name:'Kailashahar',temp:24,humidity:84,wind:13,rain:16,condition:'drizzle',alert:'normal'},
+      {name:'Sabroom',temp:26,humidity:76,wind:15,rain:8,condition:'partly',alert:'normal'},
+      {name:'Khowai',temp:24,humidity:82,wind:13,rain:14,condition:'drizzle',alert:'normal'},
+    ]
+  },
+  { id:'SK', name:'Sikkim', capital:'Gangtok', emoji:'🏔', region:'Northeast',
+    temp:10, feelsLike:6, humidity:75, wind:20, rain:8, uv:4, aqi:28, visibility:5,
+    condition:'cloudy', alert:'warning', alertMsg:'Snowfall above 5000m. Glacial lake outburst flood (GLOF) monitoring active.',
+    gradient:'linear-gradient(135deg, #006064, #1a237e)',
+    forecast:[{d:'Mon',i:'⛅',h:11,l:3,r:10},{d:'Tue',i:'❄️',h:9,l:1,r:0},{d:'Wed',i:'❄️',h:8,l:0,r:0},{d:'Thu',i:'⛅',h:11,l:3,r:8},{d:'Fri',i:'☀️',h:13,l:4,r:0},{d:'Sat',i:'⛅',h:12,l:3,r:12},{d:'Sun',i:'🌦',h:10,l:2,r:25}],
+    districts:[
+      {name:'Gangtok',temp:10,humidity:75,wind:20,rain:8,condition:'cloudy',alert:'watch'},
+      {name:'Namchi',temp:12,humidity:72,wind:18,rain:6,condition:'partly',alert:'normal'},
+      {name:'Gyalshing',temp:9,humidity:78,wind:22,rain:10,condition:'cloudy',alert:'watch'},
+      {name:'Mangan',temp:7,humidity:80,wind:22,rain:10,condition:'cloudy',alert:'warning'},
+      {name:'North Sikkim',temp:2,humidity:70,wind:30,rain:0,condition:'snow',alert:'critical'},
+      {name:'Pakyong',temp:11,humidity:73,wind:19,rain:8,condition:'partly',alert:'normal'},
+    ]
+  },
+  { id:'MZ', name:'Mizoram', capital:'Aizawl', emoji:'🌿', region:'Northeast',
+    temp:17, feelsLike:14, humidity:82, wind:16, rain:14, uv:5, aqi:32, visibility:6,
+    condition:'cloudy', alert:'watch', alertMsg:'Heavy rainfall possible in southern districts. Soil saturation risk.',
+    gradient:'linear-gradient(135deg, #4a148c, #004d40)',
+    forecast:[{d:'Mon',i:'⛅',h:18,l:10,r:25},{d:'Tue',i:'🌧',h:17,l:10,r:55},{d:'Wed',i:'🌦',h:18,l:10,r:40},{d:'Thu',i:'⛅',h:19,l:11,r:20},{d:'Fri',i:'☀️',h:21,l:12,r:5},{d:'Sat',i:'⛅',h:20,l:11,r:15},{d:'Sun',i:'🌦',h:18,l:10,r:30}],
+    districts:[
+      {name:'Aizawl',temp:17,humidity:82,wind:16,rain:14,condition:'cloudy',alert:'watch'},
+      {name:'Lunglei',temp:18,humidity:85,wind:14,rain:18,condition:'rain',alert:'warning'},
+      {name:'Champhai',temp:16,humidity:80,wind:15,rain:12,condition:'cloudy',alert:'normal'},
+      {name:'Kolasib',temp:18,humidity:80,wind:14,rain:12,condition:'cloudy',alert:'normal'},
+      {name:'Serchhip',temp:17,humidity:83,wind:15,rain:15,condition:'cloudy',alert:'watch'},
+      {name:'Mamit',temp:19,humidity:82,wind:14,rain:12,condition:'cloudy',alert:'normal'},
+      {name:'Saiha',temp:18,humidity:86,wind:13,rain:20,condition:'rain',alert:'warning'},
+      {name:'Lawngtlai',temp:19,humidity:85,wind:13,rain:18,condition:'rain',alert:'warning'},
+    ]
+  },
+  { id:'AR', name:'Arunachal Pradesh', capital:'Itanagar', emoji:'🏔', region:'Northeast',
+    temp:15, feelsLike:11, humidity:82, wind:18, rain:20, uv:4, aqi:25, visibility:5,
+    condition:'rain', alert:'warning', alertMsg:'Heavy rainfall and landslide risk in hilly terrain. Road closures possible.',
+    gradient:'linear-gradient(135deg, #1b5e20, #006064)',
+    forecast:[{d:'Mon',i:'🌧',h:16,l:8,r:60},{d:'Tue',i:'🌧',h:15,l:7,r:65},{d:'Wed',i:'⛈',h:14,l:7,r:75},{d:'Thu',i:'🌦',h:16,l:8,r:45},{d:'Fri',i:'⛅',h:17,l:9,r:25},{d:'Sat',i:'🌦',h:16,l:8,r:35},{d:'Sun',i:'🌧',h:15,l:8,r:50}],
+    districts:[
+      {name:'Itanagar',temp:20,humidity:82,wind:16,rain:15,condition:'rain',alert:'watch'},
+      {name:'Pasighat',temp:22,humidity:80,wind:14,rain:18,condition:'rain',alert:'watch'},
+      {name:'Naharlagun',temp:20,humidity:80,wind:15,rain:14,condition:'drizzle',alert:'normal'},
+      {name:'Ziro',temp:14,humidity:85,wind:16,rain:22,condition:'rain',alert:'warning'},
+      {name:'Bomdila',temp:12,humidity:84,wind:18,rain:20,condition:'rain',alert:'warning'},
+      {name:'Along',temp:18,humidity:84,wind:14,rain:22,condition:'rain',alert:'warning'},
+      {name:'Tezu',temp:20,humidity:80,wind:15,rain:16,condition:'drizzle',alert:'normal'},
+      {name:'Tawang',temp:4,humidity:78,wind:25,rain:0,condition:'snow',alert:'critical'},
+      {name:'Changlang',temp:18,humidity:82,wind:14,rain:20,condition:'rain',alert:'warning'},
+      {name:'Tirap',temp:18,humidity:84,wind:13,rain:22,condition:'rain',alert:'warning'},
+    ]
+  },
+  { id:'PY', name:'Puducherry (UT)', capital:'Puducherry', emoji:'🌊', region:'South',
+    temp:31, feelsLike:35, humidity:78, wind:20, rain:6, uv:9, aqi:65, visibility:8,
+    condition:'partly', alert:'normal', alertMsg:'Good conditions. Light coastal breeze. Normal sea state.',
+    gradient:'linear-gradient(135deg, #1565c0, #00897b)',
+    forecast:[{d:'Mon',i:'⛅',h:32,l:24,r:10},{d:'Tue',i:'🌦',h:31,l:24,r:30},{d:'Wed',i:'⛅',h:32,l:24,r:15},{d:'Thu',i:'☀️',h:33,l:25,r:5},{d:'Fri',i:'☀️',h:34,l:25,r:0},{d:'Sat',i:'⛅',h:33,l:25,r:10},{d:'Sun',i:'⛅',h:32,l:24,r:15}],
+    districts:[
+      {name:'Puducherry',temp:31,humidity:78,wind:20,rain:6,condition:'partly',alert:'normal'},
+      {name:'Karaikal',temp:30,humidity:80,wind:22,rain:8,condition:'partly',alert:'normal'},
+      {name:'Mahé',temp:28,humidity:85,wind:25,rain:12,condition:'drizzle',alert:'normal'},
+      {name:'Yanam',temp:30,humidity:76,wind:20,rain:5,condition:'partly',alert:'normal'},
+    ]
+  },
+];
+
+// ===================== STATE VARS =====================
+let selectedState = STATES.find(s=>s.id==='TN'); // Default Tamil Nadu (user's location)
+let currentFilter = 'all';
+let currentSort = null;
+let filteredStates = [...STATES];
+
+// ===================== HELPERS =====================
+const tempColor = t => t>=40?'#b71c1c':t>=36?'#e53935':t>=33?'#ef6c00':t>=29?'#f9a825':t>=22?'#00897b':t>=15?'#1565c0':'#0277bd';
+const alertBadge = a => ({
+  critical: `<span class="badge critical">⚠ CRITICAL</span>`,
+  warning:  `<span class="badge warning">⚠ WARNING</span>`,
+  watch:    `<span class="badge watch">👁 WATCH</span>`,
+  normal:   `<span class="badge normal">✓ NORMAL</span>`,
+}[a] || '');
+const aqiColor = v => v>300?'#b71c1c':v>200?'#e53935':v>150?'#ef6c00':v>100?'#f9a825':v>50?'#00897b':'#1565c0';
+const condData = c => CONDITIONS[c] || CONDITIONS.sunny;
+
+function getAlertOrder(a){ return {critical:0,warning:1,watch:2,normal:3}[a]||4; }
+
+// ===================== CLOCK =====================
+function updateClock(){
+  const now = new Date();
+  const ist = new Date(now.getTime()+5.5*3600000);
+  const h=String(ist.getUTCHours()).padStart(2,'0');
+  const m=String(ist.getUTCMinutes()).padStart(2,'0');
+  const s=String(ist.getUTCSeconds()).padStart(2,'0');
+  document.getElementById('liveTime').textContent=`${h}:${m}:${s}`;
+}
+setInterval(updateClock,1000); updateClock();
+
+// ===================== HEADER STATS =====================
+function renderHeaderStats(){
+  const el = document.getElementById('headerStats');
+  const critCount = STATES.filter(s=>s.alert==='critical').length;
+  const warnCount = STATES.filter(s=>s.alert==='warning').length;
+  const avgTemp = Math.round(STATES.reduce((a,s)=>a+s.temp,0)/STATES.length);
+  const maxTemp = Math.max(...STATES.map(s=>s.temp));
+  const maxTempState = STATES.find(s=>s.temp===maxTemp);
+  el.innerHTML=`
+    <div class="hstat"><div class="hstat-val" style="color:#ef5350">${critCount}</div><div class="hstat-lbl">CRITICAL ALERTS</div></div>
+    <div class="hstat"><div class="hstat-val" style="color:#ff9800">${warnCount}</div><div class="hstat-lbl">WARNINGS</div></div>
+    <div class="hstat"><div class="hstat-val">${avgTemp}°C</div><div class="hstat-lbl">AVG TEMP</div></div>
+    <div class="hstat"><div class="hstat-val" style="color:#f44336">${maxTemp}°C</div><div class="hstat-lbl">MAX (${maxTempState.id})</div></div>
+    <div class="hstat"><div class="hstat-val" style="color:#4fc3f7">${STATES.length}</div><div class="hstat-lbl">STATES/UTs</div></div>
+  `;
+}
+
+// ===================== SIDEBAR =====================
+function renderSidebar(){
+  const list = document.getElementById('stateList');
+  list.innerHTML='';
+  document.getElementById('sidebarCount').textContent=filteredStates.length;
+  filteredStates.forEach(state=>{
+    const hasAlert = state.alert==='critical'||state.alert==='warning';
+    const div=document.createElement('div');
+    div.className=`state-item${state.id===selectedState.id?' selected':''}${hasAlert?' has-alert':''}`;
+    div.innerHTML=`
+      <div class="state-emoji">${state.emoji}</div>
+      <div class="state-info">
+        <div class="state-name">${state.name}</div>
+        <div class="state-meta">${condData(state.condition).icon} ${condData(state.condition).label}</div>
+      </div>
+      <div class="state-temp" style="color:${tempColor(state.temp)}">${state.temp}°</div>
+    `;
+    div.onclick=()=>selectState(state);
+    list.appendChild(div);
+  });
+}
+
+// ===================== MAIN CONTENT =====================
+function renderContent(){
+  const el = document.getElementById('mainContent');
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const today = new Date().getDay();
+  
+  el.innerHTML=`
+    <!-- SUMMARY -->
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <!-- STATE DETAIL -->
+    <div class="state-detail">
+      <div class="sd-header" style="background:${selectedState.gradient}">
+        <div>
+          <div style="font-size:36px;margin-bottom:4px">${selectedState.emoji}</div>
+          <div class="sd-title">${selectedState.name}</div>
+          <div class="sd-sub">CAPITAL: ${selectedState.capital} | ${selectedState.region.toUpperCase()} INDIA | LIVE DATA</div>
+        </div>
+        <div style="text-align:right">
+          <div class="sd-bigtemp">${selectedState.temp}°<span style="font-size:28px">C</span></div>
+          <div class="sd-condition">${condData(selectedState.condition).icon} ${condData(selectedState.condition).label}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:6px;opacity:0.7">Feels like ${selectedState.feelsLike}°C</div>
+        </div>
+      </div>
+      <div class="sd-metrics">
+        <div class="sd-metric"><div class="sdm-icon">💧</div><div class="sdm-val">${selectedState.humidity}%</div><div class="sdm-lbl">HUMIDITY</div></div>
+        <div class="sd-metric"><div class="sdm-icon">💨</div><div class="sdm-val">${selectedState.wind} km/h</div><div class="sdm-lbl">WIND SPEED</div></div>
+        <div class="sd-metric"><div class="sdm-icon">🌧</div><div class="sdm-val">${selectedState.rain} mm</div><div class="sdm-lbl">RAINFALL</div></div>
+        <div class="sd-metric"><div class="sdm-icon">☀️</div><div class="sdm-val">${selectedState.uv}/11</div><div class="sdm-lbl">UV INDEX</div></div>
+        <div class="sd-metric"><div class="sdm-icon">🏭</div><div class="sdm-val" style="color:${aqiColor(selectedState.aqi)}">${selectedState.aqi}</div><div class="sdm-lbl">AQI</div></div>
+      </div>
+    </div>
+
+    <!-- ALERT BANNER -->
+    <div class="alert-banner ${selectedState.alert==='critical'?'critical':selectedState.alert==='warning'||selectedState.alert==='watch'?'warning':'none'}" style="margin:0 0 16px">
+      ${selectedState.alert==='critical'?'🚨':selectedState.alert==='warning'?'⚠️':selectedState.alert==='watch'?'👁️':'✅'}
+      <div><strong>${selectedState.alert.toUpperCase()} ALERT:</strong> ${selectedState.alertMsg}</div>
+    </div>
+
+    <!-- 7-DAY FORECAST -->
+    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--textdim);margin-bottom:10px">7-DAY FORECAST — ${selectedState.name.toUpperCase()}</div>
+    <div class="forecast-strip">
+      ${selectedState.forecast.map((f,i)=>`
+        <div class="forecast-day">
+          <div class="fc-day">${days[(today+i)%7]}</div>
+          <div class="fc-icon">${f.i}</div>
+          <div class="fc-temp">${f.h}°/${f.l}°</div>
+          <div class="fc-rain">☔ ${f.r}%</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- DISTRICTS -->
+    <div class="districts-section" style="padding:0 0 24px">
+      <div class="ds-title">
+        <span>ALL DISTRICTS — ${selectedState.name.toUpperCase()}</span>
+        <span>${selectedState.districts.length} DISTRICTS</span>
+      </div>
+      <div class="districts-grid">
+        ${selectedState.districts.map(d=>{
+          const cdata = condData(d.condition);
+          const alertColors = {critical:'#ffcdd2',warning:'#fff3e0',watch:'#fffde7',normal:'#e8f5e9'};
+          const alertTextColors = {critical:'#c62828',warning:'#e65100',watch:'#827717',normal:'#1b5e20'};
+          return `
+            <div class="district-card ${d.highlight?'highlighted':''}" style="border-top:3px solid ${tempColor(d.temp)}">
+              ${d.highlight?'<div style="position:absolute;top:6px;right:8px;font-size:9px;background:#1565c0;color:white;padding:1px 6px;border-radius:8px;font-family:JetBrains Mono,monospace">📍 YOU</div>':''}
+              <div class="dc-name">${d.name}</div>
+              <div class="dc-temp" style="color:${tempColor(d.temp)}">${d.temp}°C</div>
+              <div class="dc-condition">${cdata.icon} ${cdata.label}</div>
+              <div class="dc-row">
+                <div class="dc-metric">💧 <strong>${d.humidity}%</strong></div>
+                <div class="dc-metric">💨 <strong>${d.wind}km/h</strong></div>
+                <div class="dc-metric">🌧 <strong>${d.rain}mm</strong></div>
+              </div>
+              <span class="dc-alert" style="background:${alertColors[d.alert]};color:${alertTextColors[d.alert]}">${d.alert.toUpperCase()}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- ALL STATES TABLE -->
+    <div class="states-overview">
+      <div class="so-header">
+        <div>
+          <div class="so-title">🗺 All India — States & UTs Climate Overview</div>
+          <div class="so-sub">CLICK ANY ROW TO SEE DISTRICT DETAILS</div>
+        </div>
+      </div>
+      <table class="states-table">
+        <thead>
+          <tr>
+            <th>STATE / UT</th>
+            <th>CONDITION</th>
+            <th>TEMPERATURE</th>
+            <th>HUMIDITY</th>
+            <th>WIND</th>
+            <th>RAINFALL</th>
+            <th>AQI</th>
+            <th>UV</th>
+            <th>ALERT</th>
+          </tr>
+        </thead>
+        <tbody id="statesTableBody"></tbody>
+      </table>
+    </div>
+  `;
+
+  renderSummaryCards();
+  renderStatesTable();
+}
+
+function renderSummaryCards(){
+  const el = document.getElementById('summaryGrid');
+  const criticalCount = STATES.filter(s=>s.alert==='critical').length;
+  const alertStates = STATES.filter(s=>s.alert!=='normal').length;
+  const hotStates = STATES.filter(s=>s.temp>=35).length;
+  const rainStates = STATES.filter(s=>s.rain>=10).length;
+  const coldStates = STATES.filter(s=>s.temp<=15).length;
+  const avgAQI = Math.round(STATES.reduce((a,s)=>a+s.aqi,0)/STATES.length);
+
+  const cards=[
+    {icon:'🚨',val:criticalCount,lbl:'CRITICAL ALERTS',color:'#c62828'},
+    {icon:'⚠️',val:alertStates,lbl:'STATES UNDER ALERT',color:'#e65100'},
+    {icon:'🌡️',val:hotStates,lbl:'STATES >35°C',color:'#e53935'},
+    {icon:'🌧',val:rainStates,lbl:'HEAVY RAIN',color:'#1565c0'},
+    {icon:'❄️',val:coldStates,lbl:'STATES <15°C',color:'#0277bd'},
+    {icon:'🏭',val:avgAQI,lbl:'AVG NATIONAL AQI',color:aqiColor(avgAQI)},
+  ];
+  el.innerHTML=cards.map(c=>`
+    <div class="summary-card">
+      <div class="sc-icon">${c.icon}</div>
+      <div class="sc-val" style="color:${c.color}">${c.val}</div>
+      <div class="sc-lbl">${c.lbl}</div>
+    </div>
+  `).join('');
+}
+
+function renderStatesTable(){
+  const body = document.getElementById('statesTableBody');
+  body.innerHTML='';
+  filteredStates.forEach(state=>{
+    const tr=document.createElement('tr');
+    if(state.id===selectedState.id) tr.classList.add('selected-row');
+    const cdata=condData(state.condition);
+    // temp bar: 5-45°C range
+    const pct = Math.max(0,Math.min(100,(state.temp-5)/40*100));
+    const gradStop = pct>80?'#c62828':pct>60?'#ef6c00':pct>40?'#f9a825':pct>20?'#00897b':'#0277bd';
+    tr.innerHTML=`
+      <td>
+        <span style="margin-right:8px">${state.emoji}</span>
+        <strong>${state.name}</strong>
+        <div style="font-size:10px;color:var(--textdim);font-family:'JetBrains Mono',monospace">${state.capital} · ${state.region}</div>
+      </td>
+      <td><span class="condition-icon">${cdata.icon}</span> <span style="font-size:12px">${cdata.label}</span></td>
+      <td>
+        <div class="temp-bar">
+          <strong style="font-family:'JetBrains Mono',monospace;color:${tempColor(state.temp)}">${state.temp}°C</strong>
+          <div class="temp-bar-track">
+            <div class="temp-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#0277bd,${gradStop})"></div>
+          </div>
+        </div>
+      </td>
+      <td><span style="font-family:'JetBrains Mono',monospace">${state.humidity}%</span></td>
+      <td><span style="font-family:'JetBrains Mono',monospace">${state.wind} km/h</span></td>
+      <td><span style="font-family:'JetBrains Mono',monospace">${state.rain} mm</span></td>
+      <td><span style="font-family:'JetBrains Mono',monospace;color:${aqiColor(state.aqi)}">${state.aqi}</span></td>
+      <td><span style="font-family:'JetBrains Mono',monospace">${state.uv}</span></td>
+      <td>${alertBadge(state.alert)}</td>
+    `;
+    tr.onclick=()=>selectState(state);
+    body.appendChild(tr);
+  });
+}
+
+// ===================== INTERACTIONS =====================
+function selectState(state){
+  selectedState=state;
+  renderSidebar();
+  renderContent();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setFilter(type, btn){
+  currentFilter=type;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilter();
+}
+
+function sortBy(field, btn){
+  currentSort=field;
+  applyFilter();
+}
+
+function applyFilter(){
+  const search=document.getElementById('searchInput').value.toLowerCase();
+  filteredStates=STATES.filter(s=>{
+    if(search && !s.name.toLowerCase().includes(search) && !s.capital.toLowerCase().includes(search) && !s.region.toLowerCase().includes(search)) return false;
+    if(currentFilter==='alert' && (s.alert==='normal')) return false;
+    if(currentFilter==='hot' && s.temp<35) return false;
+    if(currentFilter==='rain' && s.rain<10) return false;
+    if(currentFilter==='cold' && s.temp>15) return false;
+    return true;
+  });
+  if(currentSort==='temp') filteredStates.sort((a,b)=>b.temp-a.temp);
+  if(currentSort==='name') filteredStates.sort((a,b)=>a.name.localeCompare(b.name));
+  if(currentSort==='alert') filteredStates.sort((a,b)=>getAlertOrder(a.alert)-getAlertOrder(b.alert));
+  renderSidebar();
+  if(document.getElementById('statesTableBody')) renderStatesTable();
+}
+
+document.getElementById('searchInput').addEventListener('input',applyFilter);
+
+// ===================== LIVE SIMULATION =====================
+function simulateLive(){
+  STATES.forEach(s=>{
+    s.temp = Math.max(2, Math.min(44, s.temp + (Math.random()-0.5)*0.4));
+    s.temp = Math.round(s.temp*10)/10;
+    s.humidity = Math.max(10, Math.min(99, s.humidity + (Math.random()-0.5)*1));
+    s.humidity = Math.round(s.humidity);
+    s.wind = Math.max(0, Math.min(100, s.wind + (Math.random()-0.5)*1.5));
+    s.wind = Math.round(s.wind);
+  });
+  // Update table if visible
+  if(document.getElementById('statesTableBody')) renderStatesTable();
+  renderSidebar();
+  renderHeaderStats();
+  // Update summary
+  if(document.getElementById('summaryGrid')) renderSummaryCards();
+}
+
+// ===================== INIT =====================
+renderHeaderStats();
+renderSidebar();
+renderContent();
+setInterval(simulateLive, 3000);
+</script>
+</body>
+</html>
